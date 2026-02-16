@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#722F37">
+    <title>نظام إدارة المخزون</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --burgundy: #722F37;
+            --burgundy-light: #8B3A44;
+            --burgundy-dark: #5A252C;
+            --white: #ffffff;
+            --gray-light: #f5f5f5;
+            --gray: #e0e0e0;
+            --text: #333333;
+            --success: #4CAF50;
+            --danger: #f44336;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .header .date {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: var(--white);
+            border-bottom: 2px solid var(--gray);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 80px;
+            padding: 15px 10px;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab.active {
+            color: var(--burgundy);
+            border-bottom: 3px solid var(--burgundy);
+        }
+
+        /* Main Content */
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--burgundy);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin: 5px 0;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(114, 47, 55, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--burgundy-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(114, 47, 55, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--gray);
+            color: var(--text);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            box-shadow: 0 2px 5px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid var(--gray);
+        }
+
+        .card-title {
+            color: var(--burgundy);
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Forms */
+        .form-group {
+            margin: 15px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--burgundy);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--burgundy);
+        }
+
+        /* Lists */
+        .list-item {
+            background: var(--gray-light);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 4px solid var(--burgundy);
+        }
+
+        .list-item-info {
+            flex: 1;
+        }
+
+        .list-item-title {
+            font-weight: bold;
+            color: var(--burgundy-dark);
+        }
+
+        .list-item-subtitle {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            width: auto;
+            margin: 0;
+        }
+
+        /* Items Grid (Buttons) */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .item-btn {
+            background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+            color: var(--white);
+            border: none;
+            padding: 15px 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(114, 47, 55, 0.3);
+        }
+
+        .item-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(114, 47, 55, 0.4);
+        }
+
+        .item-btn:active {
+            transform: scale(0.95);
+        }
+
+        .item-btn.selected {
+            background: linear-gradient(135deg, var(--success) 0%, #45a049 100%);
+        }
+
+        .item-btn .qty {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: var(--burgundy);
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        /* Quantity Selector */
+        .qty-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .qty-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: var(--burgundy);
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .qty-btn:hover {
+            background: var(--burgundy-light);
+            transform: scale(1.1);
+        }
+
+        .qty-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--burgundy);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        /* Summary */
+        .summary-card {
+            background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+            color: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .summary-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        /* Reports */
+        .report-item {
+            background: var(--gray-light);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-right: 5px solid var(--burgundy);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .report-title {
+            font-weight: bold;
+            color: var(--burgundy);
+            font-size: 1.1rem;
+        }
+
+        .report-total {
+            background: var(--burgundy);
+            color: var(--white);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .report-details {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--burgundy);
+            color: var(--white);
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 3000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Date Selector */
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            overflow-x: auto;
+            padding: 5px;
+        }
+
+        .date-btn {
+            min-width: 80px;
+            padding: 10px;
+            border: 2px solid var(--gray);
+            background: var(--white);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .date-btn.active {
+            background: var(--burgundy);
+            color: var(--white);
+            border-color: var(--burgundy);
+        }
+
+        .date-btn .day {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .date-btn .date-num {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Branch Selector */
+        .branch-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .branch-btn {
+            background: var(--white);
+            border: 2px solid var(--burgundy);
+            color: var(--burgundy);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .branch-btn:hover, .branch-btn.active {
+            background: var(--burgundy);
+            color: var(--white);
+        }
+
+        /* Install Button */
+        .install-banner {
+            background: var(--burgundy);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: none;
+        }
+
+        .install-banner.show {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .items-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .btn-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>📦 نظام إدارة المخزون</h1>
+        <div class="date" id="currentDate"></div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showSection('daily')">📅 اليومية</button>
+        <button class="nav-tab" onclick="showSection('items')">📋 الأصناف</button>
+        <button class="nav-tab" onclick="showSection('branches')">🏪 الفروع</button>
+        <button class="nav-tab" onclick="showSection('reports')">📊 التقارير</button>
+        <button class="nav-tab" onclick="showSection('settings')">⚙️ الإعدادات</button>
+    </div>
+
+    <div class="container">
+
+        <!-- Daily Section (Main) -->
+        <div id="daily" class="section active">
+            <div class="card">
+                <div class="card-title">اختر الفرع</div>
+                <div id="branchSelector" class="branch-grid">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏪</div>
+                        <p>لا توجد فروع مضافة</p>
+                        <button class="btn" onclick="showSection('branches')">إضافة فرع جديد</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dailyContent" style="display: none;">
+                <div class="card">
+                    <div class="card-title">
+                        <span>اختر اليوم</span>
+                        <span id="selectedBranchName" style="color: var(--burgundy);"></span>
+                    </div>
+                    <div class="date-selector" id="dateSelector"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">الأصناف المتاحة</div>
+                    <div id="itemsGrid" class="items-grid">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📦</div>
+                            <p>لا توجد أصناف مضافة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="selectedItemsCard" style="display: none;">
+                    <div class="card-title">الأصناف المختارة</div>
+                    <div id="selectedItemsList"></div>
+                    <button class="btn" onclick="confirmDailyEntry()" style="margin-top: 15px;">
+                        ✅ تأكيد السحب
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Section -->
+        <div id="items" class="section">
+            <div class="card">
+                <div class="card-title">إضافة صنف جديد</div>
+                <div class="form-group">
+                    <label>اسم الصنف</label>
+                    <input type="text" id="newItemName" class="form-control" placeholder="مثال: كولا، مياه، عصير...">
+                </div>
+                <div class="form-group">
+                    <label>الوحدة (اختياري)</label>
+                    <input type="text" id="newItemUnit" class="form-control" placeholder="مثال: علبة، كرتونة، زجاجة">
+                </div>
+                <button class="btn" onclick="addItem()">➕ إضافة الصنف</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">الأصناف المسجلة</div>
+                <div id="itemsList"></div>
+            </div>
+        </div>
+
+        <!-- Branches Section -->
+        <div id="branches" class="section">
+            <div class="card">
+                <div class="card-title">إضافة فرع جديد</div>
+                <div class="form-group">
+                    <label>اسم الفرع</label>
+                    <input type="text" id="newBranchName" class="form-control" placeholder="مثال: الفرع الرئيسي، فرع المدينة...">
+                </div>
+                <button class="btn" onclick="addBranch()">➕ إضافة الفرع</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">الفروع المسجلة</div>
+                <div id="branchesList"></div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports" class="section">
+            <div class="card">
+                <div class="card-title">التقارير والإحصائيات</div>
+                <div class="btn-grid">
+                    <button class="btn" onclick="showReport('item')">📦 تقرير بالصنف</button>
+                    <button class="btn" onclick="showReport('branch')">🏪 تقرير بالفرع</button>
+                    <button class="btn" onclick="showReport('daily')">📅 تقرير يومي</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ مسح جميع البيانات</button>
+                </div>
+            </div>
+
+            <div id="reportContent"></div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="section">
+            <div class="card">
+                <div class="card-title">⚙️ الإعدادات</div>
+                
+                <div class="form-group">
+                    <label>تصدير البيانات (نسخ احتياطي)</label>
+                    <button class="btn btn-secondary" onclick="exportData()">📥 تصدير إلى ملف JSON</button>
+                </div>
+
+                <div class="form-group">
+                    <label>استيراد البيانات</label>
+                    <input type="file" id="importFile" class="form-control" accept=".json" onchange="importData(this)">
+                </div>
+
+                <div class="form-group">
+                    <label>حول التطبيق</label>
+                    <div style="background: var(--gray-light); padding: 15px; border-radius: 8px; text-align: center;">
+                        <p style="color: var(--burgundy); font-weight: bold; margin-bottom: 10px;">نظام إدارة المخزون</p>
+                        <p style="font-size: 0.9rem; color: #666;">إصدار 1.0</p>
+                        <p style="font-size: 0.8rem; color: #999; margin-top: 10px;">تطبيق ويب تقدمي (PWA)<br>يعمل بدون إنترنت</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quantity Modal -->
+    <div id="qtyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalItemName">اختيار الكمية</div>
+            </div>
+            
+            <div class="qty-selector">
+                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                <div class="qty-display" id="qtyDisplay">1</div>
+                <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+
+            <div style="text-align: center; margin: 20px 0; color: #666;">
+                <span id="modalItemUnit"></span>
+            </div>
+
+            <button class="btn" onclick="confirmQty()">تأكيد</button>
+            <button class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content" style="max-width: 90%; width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title" id="reportModalTitle">تقرير</div>
+            </div>
+            <div id="reportModalContent"></div>
+            <button class="btn btn-secondary" onclick="closeReportModal()">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Install Banner -->
+    <div id="installBanner" class="install-banner">
+        <div>📱 تثبيت التطبيق على الجهاز للوصول السريع</div>
+        <button class="btn btn-secondary" onclick="installApp()" style="margin-top: 10px; width: auto; padding: 8px 20px;">تثبيت</button>
+    </div>
+
+    <script>
+        // Data Management
+        let data = {
+            items: [],
+            branches: [],
+            transactions: []
+        };
+
+        let currentSelection = {
+            branch: null,
+            date: null,
+            items: {}
+        };
+
+        let tempQty = 1;
+        let tempItemId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateDateDisplay();
+            generateDateSelector();
+            renderAll();
+            checkInstall();
+        });
+
+        // Data Persistence
+        function loadData() {
+            const saved = localStorage.getItem('inventoryData');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('inventoryData', JSON.stringify(data));
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (sectionId === 'items') renderItems();
+            if (sectionId === 'branches') renderBranches();
+        }
+
+        // Date Management
+        function updateDateDisplay() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ar-SA', options);
+        }
+
+        function generateDateSelector() {
+            const container = document.getElementById('dateSelector');
+            container.innerHTML = '';
+            
+            const today = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                
+                const btn = document.createElement('div');
+                btn.className = 'date-btn' + (i === 0 ? ' active' : '');
+                btn.onclick = () => selectDate(date, btn);
+                
+                const dayName = date.toLocaleDateString('ar-SA', { weekday: 'short' });
+                const dayNum = date.getDate();
+                
+                btn.innerHTML = `
+                    <div class="day">${dayName}</div>
+                    <div class="date-num">${dayNum}</div>
+                `;
+                
+                if (i === 0) currentSelection.date = formatDate(date);
+                container.appendChild(btn);
+            }
+        }
+
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function selectDate(date, btn) {
+            document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSelection.date = formatDate(date);
+            currentSelection.items = {};
+            renderSelectedItems();
+        }
+
+        // Branch Management
+        function addBranch() {
+            const name = document.getElementById('newBranchName').value.trim();
+            if (!name) {
+                showToast('الرجاء إدخال اسم الفرع');
+                return;
+            }
+            
+            const branch = {
+                id: Date.now(),
+                name: name,
+                createdAt: new Date().toISOString()
+            };
+            
+            data.branches.push(branch);
+            saveData();
+            document.getElementById('newBranchName').value = '';
+            renderBranches();
+            renderBranchSelector();
+            showToast('تم إضافة الفرع بنجاح');
+        }
+
+        function deleteBranch(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا الفرع؟ سيتم حذف جميع العمليات المرتبطة به!')) return;
+            
+            data.branches = data.branches.filter(b => b.id !== id);
+            data.transactions = data.transactions.filter(t => t.branchId !== id);
+            saveData();
+            renderBranches();
+            renderBranchSelector();
+            showToast('تم حذف الفرع');
+        }
+
+        function renderBranches() {
+            const container = document.getElementById('branchesList');
+            if (data.branches.length === 0) {
+                container.innerHTML = '<div class="empty-state">لا توجد فروع</div>';
+                return;
+            }
+            
+            container.innerHTML = data.branches.map(branch => `
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <div class="list-item-title">${branch.name}</div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-danger btn-small" onclick="deleteBranch(${branch.id})">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBranchSelector() {
+            const container = document.getElementById('branchSelector');
+            if (data.branches.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏪</div>
+                        <p>لا توجد فروع مضافة</p>
+                        <button class="btn" onclick="showSection('branches')">إضافة فرع جديد</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = data.branches.map(branch => `
+                <button class="branch-btn ${currentSelection.branch === branch.id ? 'active' : ''}" 
+                        onclick="selectBranch(${branch.id}, '${branch.name}')">
+                    ${branch.name}
+                </button>
+            `).join('');
+        }
+
+        function selectBranch(id, name) {
+            currentSelection.branch = id;
+            currentSelection.items = {};
+            document.getElementById('selectedBranchName').textContent = name;
+            document.getElementById('dailyContent').style.display = 'block';
+            renderBranchSelector();
+            renderItemsGrid();
+            renderSelectedItems();
+        }
+
+        // Item Management
+        function addItem() {
+            const name = document.getElementById('newItemName').value.trim();
+            const unit = document.getElementById('newItemUnit').value.trim();
+            
+            if (!name) {
+                showToast('الرجاء إدخال اسم الصنف');
+                return;
+            }
+            
+            const item = {
+                id: Date.now(),
+                name: name,
+                unit: unit || 'قطعة',
+                createdAt: new Date().toISOString()
+            };
+            
+            data.items.push(item);
+            saveData();
+            document.getElementById('newItemName').value = '';
+            document.getElementById('newItemUnit').value = '';
+            renderItems();
+            renderItemsGrid();
+            showToast('تم إضافة الصنف بنجاح');
+        }
+
+        function deleteItem(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا الصنف؟')) return;
+            
+            data.items = data.items.filter(i => i.id !== id);
+            saveData();
+            renderItems();
+            renderItemsGrid();
+            showToast('تم حذف الصنف');
+        }
+
+        function renderItems() {
+            const container = document.getElementById('itemsList');
+            if (data.items.length === 0) {
+                container.innerHTML = '<div class="empty-state">لا توجد أصناف</div>';
+                return;
+            }
+            
+            container.innerHTML = data.items.map(item => `
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <div class="list-item-title">${item.name}</div>
+                        <div class="list-item-subtitle">الوحدة: ${item.unit}</div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-danger btn-small" onclick="deleteItem(${item.id})">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderItemsGrid() {
+            const container = document.getElementById('itemsGrid');
+            if (data.items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">📦</div>
+                        <p>لا توجد أصناف مضافة</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = data.items.map(item => {
+                const qty = currentSelection.items[item.id] || 0;
+                return `
+                    <button class="item-btn ${qty > 0 ? 'selected' : ''}" onclick="openQtyModal(${item.id}, '${item.name}', '${item.unit}')">
+                        <div>${item.name}</div>
+                        ${qty > 0 ? `<div class="qty">${qty}</div>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Quantity Modal
+        function openQtyModal(itemId, itemName, itemUnit) {
+            tempItemId = itemId;
+            tempQty = currentSelection.items[itemId] || 1;
+            document.getElementById('modalItemName').textContent = itemName;
+            document.getElementById('modalItemUnit').textContent = 'الوحدة: ' + itemUnit;
+            document.getElementById('qtyDisplay').textContent = tempQty;
+            document.getElementById('qtyModal').classList.add('active');
+        }
+
+        function changeQty(delta) {
+            tempQty += delta;
+            if (tempQty < 1) tempQty = 1;
+            document.getElementById('qtyDisplay').textContent = tempQty;
+        }
+
+        function confirmQty() {
+            currentSelection.items[tempItemId] = tempQty;
+            closeModal();
+            renderItemsGrid();
+            renderSelectedItems();
+        }
+
+        function closeModal() {
+            document.getElementById('qtyModal').classList.remove('active');
+        }
+
+        function renderSelectedItems() {
+            const container = document.getElementById('selectedItemsList');
+            const card = document.getElementById('selectedItemsCard');
+            
+            const items = Object.entries(currentSelection.items);
+            if (items.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+            
+            card.style.display = 'block';
+            container.innerHTML = items.map(([itemId, qty]) => {
+                const item = data.items.find(i => i.id == itemId);
+                if (!item) return '';
+                return `
+                    <div class="list-item">
+                        <div class="list-item-info">
+                            <div class="list-item-title">${item.name}</div>
+                            <div class="list-item-subtitle">الكمية: ${qty} ${item.unit}</div>
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="btn btn-danger btn-small" onclick="removeSelectedItem(${itemId})">إزالة</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeSelectedItem(itemId) {
+            delete currentSelection.items[itemId];
+            renderItemsGrid();
+            renderSelectedItems();
+        }
+
+        function confirmDailyEntry() {
+            if (!currentSelection.branch || !currentSelection.date) {
+                showToast('الرجاء اختيار الفرع والتاريخ');
+                return;
+            }
+            
+            const items = Object.entries(currentSelection.items);
+            if (items.length === 0) {
+                showToast('الرجاء اختيار الأصناف');
+                return;
+            }
+            
+            // Remove existing transactions for this branch/date
+            data.transactions = data.transactions.filter(t => 
+                !(t.branchId === currentSelection.branch && t.date === currentSelection.date)
+            );
+            
+            // Add new transactions
+            items.forEach(([itemId, qty]) => {
+                data.transactions.push({
+                    id: Date.now() + Math.random(),
+                    branchId: currentSelection.branch,
+                    date: currentSelection.date,
+                    itemId: parseInt(itemId),
+                    quantity: qty,
+                    timestamp: new Date().toISOString()
+                });
+            });
+            
+            saveData();
+            currentSelection.items = {};
+            renderItemsGrid();
+            renderSelectedItems();
+            showToast('تم حفظ العملية بنجاح ✅');
+        }
+
+        // Reports
+        function showReport(type) {
+            const modal = document.getElementById('reportModal');
+            const title = document.getElementById('reportModalTitle');
+            const content = document.getElementById('reportModalContent');
+            
+            if (type === 'item') {
+                title.textContent = 'تقرير بالصنف';
+                content.innerHTML = generateItemReport();
+            } else if (type === 'branch') {
+                title.textContent = 'تقرير بالفرع';
+                content.innerHTML = generateBranchReport();
+            } else if (type === 'daily') {
+                title.textContent = 'التقرير اليومي';
+                content.innerHTML = generateDailyReport();
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function generateItemReport() {
+            if (data.items.length === 0) return '<div class="empty-state">لا توجد أصناف</div>';
+            
+            return data.items.map(item => {
+                const itemTransactions = data.transactions.filter(t => t.itemId === item.id);
+                const totalQty = itemTransactions.reduce((sum, t) => sum + t.quantity, 0);
+                
+                const branchTotals = {};
+                itemTransactions.forEach(t => {
+                    const branch = data.branches.find(b => b.id === t.branchId);
+                    const branchName = branch ? branch.name : 'فرع محذوف';
+                    branchTotals[branchName] = (branchTotals[branchName] || 0) + t.quantity;
+                });
+                
+                const branchDetails = Object.entries(branchTotals)
+                    .map(([name, qty]) => `${name}: ${qty}`)
+                    .join(' | ');
+                
+                return `
+                    <div class="report-item">
+                        <div class="report-header">
+                            <span class="report-title">${item.name}</span>
+                            <span class="report-total">${totalQty} ${item.unit}</span>
+                        </div>
+                        <div class="report-details">
+                            ${branchDetails || 'لا توجد عمليات'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function generateBranchReport() {
+            if (data.branches.length === 0) return '<div class="empty-state">لا توجد فروع</div>';
+            
+            return data.branches.map(branch => {
+                const branchTransactions = data.transactions.filter(t => t.branchId === branch.id);
+                const totalItems = branchTransactions.length;
+                const uniqueItems = new Set(branchTransactions.map(t => t.itemId)).size;
+                
+                const itemTotals = {};
+                branchTransactions.forEach(t => {
+                    const item = data.items.find(i => i.id === t.itemId);
+                    if (item) {
+                        if (!itemTotals[item.name]) {
+                            itemTotals[item.name] = { qty: 0, unit: item.unit };
+                        }
+                        itemTotals[item.name].qty += t.quantity;
+                    }
+                });
+                
+                const itemDetails = Object.entries(itemTotals)
+                    .map(([name, data]) => `${name}: ${data.qty} ${data.unit}`)
+                    .join('<br>');
+                
+                return `
+                    <div class="report-item">
+                        <div class="report-header">
+                            <span class="report-title">${branch.name}</span>
+                            <span class="report-total">${totalItems} عملية</span>
+                        </div>
+                        <div class="report-details">
+                            الأصناف المختلفة: ${uniqueItems}<br>
+                            ${itemDetails || 'لا توجد عمليات'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function generateDailyReport() {
+            if (data.transactions.length === 0) return '<div class="empty-state">لا توجد عمليات مسجلة</div>';
+            
+            const dailyTotals = {};
+            data.transactions.forEach(t => {
+                if (!dailyTotals[t.date]) dailyTotals[t.date] = [];
+                const item = data.items.find(i => i.id === t.itemId);
+                const branch = data.branches.find(b => b.id === t.branchId);
+                dailyTotals[t.date].push({
+                    itemName: item ? item.name : 'صنف محذوف',
+                    branchName: branch ? branch.name : 'فرع محذوف',
+                    quantity: t.quantity,
+                    unit: item ? item.unit : 'قطعة'
+                });
+            });
+            
+            const sortedDates = Object.keys(dailyTotals).sort().reverse();
+            
+            return sortedDates.map(date => {
+                const operations = dailyTotals[date];
+                const totalQty = operations.reduce((sum, op) => sum + op.quantity, 0);
+                
+                return `
+                    <div class="report-item">
+                        <div class="report-header">
+                            <span class="report-title">${date}</span>
+                            <span class="report-total">${operations.length} عملية</span>
+                        </div>
+                        <div class="report-details">
+                            ${operations.map(op => `
+                                ${op.branchName} - ${op.itemName}: ${op.quantity} ${op.unit}
+                            `).join('<br>')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('active');
+        }
+
+        // Data Export/Import
+        function exportData() {
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventory_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير البيانات بنجاح');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.items && imported.branches && imported.transactions) {
+                        data = imported;
+                        saveData();
+                        renderAll();
+                        showToast('تم استيراد البيانات بنجاح');
+                    } else {
+                        throw new Error('Invalid format');
+                    }
+                } catch (err) {
+                    showToast('خطأ في ملف الاستيراد');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function clearAllData() {
+            if (!confirm('⚠️ هل أنت متأكد من مسح جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء!')) return;
+            if (!confirm('تأكيد نهائي: سيتم حذف جميع الأصناف والفروع والعمليات المسجلة')) return;
+            
+            data = { items: [], branches: [], transactions: [] };
+            saveData();
+            renderAll();
+            showToast('تم مسح جميع البيانات');
+        }
+
+        // Utilities
+        function renderAll() {
+            renderItems();
+            renderBranches();
+            renderBranchSelector();
+            renderItemsGrid();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // PWA Install
+        let deferredPrompt;
+        
+        function checkInstall() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installBanner').classList.add('show');
+            });
+            
+            window.addEventListener('appinstalled', () => {
+                document.getElementById('installBanner').classList.remove('show');
+                deferredPrompt = null;
+                showToast('تم تثبيت التطبيق بنجاح');
+            });
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted install');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
